@@ -1,0 +1,21 @@
+name: assemble-vendor
+on: push
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble three.min.js from parts
+        run: |
+          if [ -d game/vendor/parts ]; then
+            cat game/vendor/parts/part-*.txt > game/vendor/three.min.js
+            rm -rf game/vendor/parts
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Assemble three.min.js"
+            git push
+          fi
